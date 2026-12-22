@@ -1,0 +1,113 @@
+# 生活掌家 · 公众号全局配置模板
+# 复制到项目根目录 .aws-article/config.yaml 使用；密钥请填在项目根目录 aws.env（切勿提交到 Git）
+
+# ── 账号定位 ──
+article_category: "生活常识科普"
+target_reader: "热爱生活、关注日常科普与消费避坑的普通大众读者"
+tone: "温暖亲切、口语接地气、不制造焦虑"
+update_frequency: "每周 2-3 篇"
+default_author: "生活掌家"
+
+# ── 选题与标题 ──
+topic_direction: ""
+title_style: 干货反差型
+title_max_length: 25
+summary_length: "80-128"
+forbidden_title_phrases:
+  - 震惊
+  - 速看
+  - 不转不是中国人
+  - 赶紧删除
+
+# ── 写作约束 ──
+writing_style: 口语化直观对照
+paragraph_preference: 短段为主
+heading_density: 每节必有小标题
+target_word_count: "1000-1800"
+closing_block: ""
+forbidden_words: []
+original_attribution: ""
+
+# ── 默认预设（YAML 列表格式；单元素直接生效）──
+default_structure: []
+default_closing_block: []
+default_title_style: []
+default_format_preset:
+  - 生活掌家
+default_format_scheme:
+  - 暖砖红          # 可选：暖砖红 / 森林绿 / 海盐蓝
+default_cover_image_style: []
+default_article_image_style: []
+default_sticker_style: []
+
+# ── 自定义预设覆盖 ──
+custom_structure: []
+custom_closing_block: []
+custom_title_style: []
+custom_format_preset: []
+custom_format_scheme: []
+custom_cover_image_style: []
+custom_article_image_style: []
+custom_sticker_style: []
+
+# ── 配图设置 ──
+image_source: generated        # generated | user
+cover_aspect: "2.35:1"
+cover_style: 简约
+image_density: 按需配图
+caption_style: 有图注
+multi_image_count: 6
+
+# ── 审稿设置 ──
+review_required:
+  - 敏感词
+  - 错别字
+  - 数据核算
+  - 大白话清晰度
+  - 链接
+custom_sensitive_words: []
+review_output_format: 分块详细
+
+# ── 文末嵌入元素（留空则自动跳过）──
+embeds:
+  profiles: []
+  miniprograms: []
+  miniprogram_cards: []
+  related_articles:
+    manual: []
+
+# ── 目录路径 ──
+drafts_root: drafts/
+published_root: posts/published/
+series_root: series/
+
+# ── 发布设置（密钥放项目根 aws.env）──
+ENABLE_WECHAT: true
+publish_method: draft          # draft（仅存草稿箱）| published | none
+wechat_publish_slot: 1
+need_open_comment: 1
+only_fans_can_comment: 0
+publish_completed: false
+
+# ── 写作模型（可选，不填则由当前对话模型按同套约束代写）──
+writing_model:
+  provider: ""
+  base_url: ""
+  model: ""
+  temperature: 0.7
+  max_tokens: 4000
+
+# ── 配图模型（可选，不填则由当前 AI 内置生图能力按同套 prompt 出图）──
+image_model:
+  provider: ""
+  base_url: ""
+  model: ""
+  default_size: "1024x1024"
+  default_quality: "standard"
+  aspect_mode: auto
+
+# ── 微信公众号槽位（默认直连微信官方接口）──
+wechat_accounts: 1
+wechat_api_base: "https://api.weixin.qq.com"
+wechat_1_name: "生活掌家"
+wechat_2_name: ""

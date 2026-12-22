@@ -1,0 +1,2 @@
+name: li-label
+template: '<li style="margin:0 0 14px; padding:14px 16px; background:#FFF9F5; border-left:4px solid {primary-color}; border-radius:0 12px 12px 0; list-style:none;"><section style="font-size:16px; font-weight:800; color:{primary-ink}; line-height:1.5; margin:0 0 5px;">{c0}</section><section style="font-size:16px; line-height:1.9; letter-spacing:0.6px; color:{text-color};">{c1}</section></li>'

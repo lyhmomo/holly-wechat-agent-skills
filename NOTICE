@@ -1,0 +1,13 @@
+Holly WeChat Agent Skills
+Copyright 2026 lyhmomo (生活掌家)
+
+This product is a derivative and refactored customization based on:
+  wechat-article-skills (https://github.com/aiworkskills/wechat-article-skills)
+  Licensed under the Apache License, Version 2.0.
+
+Major modifications and additions by lyhmomo:
+- Refactored all 9 skill slugs under the `holly-wechat-*` namespace for conflict-free project-local installation.
+- Built-in mobile-first `生活掌家` formatting theme (`zhangjia` skeleton with 6 custom WeChat-compatible components and 3 color schemes: 暖砖红 / 森林绿 / 海盐蓝).
+- Added standalone 414px WeChat phone-screen preview generator (`skills/holly-wechat-formatting/scripts/preview.py`).
+- Added battle-tested `生活掌家` general-audience popular-science writing & GB-accurate infographic guidelines (`presets/writing-spec.zhangjia.md` and `presets/config.zhangjia.yaml`).
+- Configured default direct WeChat official API endpoint (`https://api.weixin.qq.com`) and strict `.gitignore` secret hygiene.

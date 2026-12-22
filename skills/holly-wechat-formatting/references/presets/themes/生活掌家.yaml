@@ -1,0 +1,48 @@
+name: 生活掌家
+displayName: 生活掌家
+skeleton: zhangjia
+sort_order: 0
+description: 面向手机微信端优化的高吸引力科普排版：暖砖红品牌主色、开篇「今日划重点」导语卡、PART 01 渐变色带编号小标题、卡片式要点列表、荧光笔加粗、渐变金句卡。
+when_to_use: 生活科普、消费避坑、实用干货、健康常识等面向大众手机端阅读的文章。
+when_not_to_use: 极简纯文学散文或严肃公告。
+variables:
+  primary-color: '#C84B31'
+  secondary-color: '#E07A5F'
+  text-color: '#222222'
+  text-muted: '#8C8C8C'
+default_scheme: 暖砖红
+schemes:
+- name: 暖砖红
+  variables:
+    primary-color: '#C84B31'
+    secondary-color: '#E07A5F'
+  description: 温暖醒目的砖红橙调，手机端首屏吸睛、美食与生活科普质感极强。默认色。
+- name: 森林绿
+  variables:
+    primary-color: '#2E6B4E'
+    secondary-color: '#529471'
+  description: 清爽安心的植物深绿，适合饮食健康、居家环保类题材。
+- name: 海盐蓝
+  variables:
+    primary-color: '#2B6CB0'
+    secondary-color: '#4A90D9'
+  description: 冷静可信的科普蓝，适合数码防骗、体检指标解读类题材。
+styles:
+  p: 'font-size:16px; line-height:1.85; letter-spacing:0.5px; color:{text-color}; margin:0 0 18px;'
+  strong: 'color:{primary-ink}; font-weight:700; background:linear-gradient(transparent 68%, {highlight-soft} 68%); padding:0 2px;'
+  em: 'font-style:normal; color:{primary-ink}; font-weight:600;'
+  a: 'color:{primary-ink}; text-decoration:none; border-bottom:1px solid {primary-ink}; font-weight:600;'
+  h1: 'font-size:22px; font-weight:800; color:{text-color}; line-height:1.4; margin:0 0 22px;'
+  h2: 'font-size:18.5px; font-weight:800; color:#1F1F1F; line-height:1.45; letter-spacing:0.4px; margin:0;'
+  h3: 'display:inline-block; font-size:16px; font-weight:800; color:{primary-ink}; line-height:1.5; margin:26px 0 12px; padding:4px 12px; background:{bg-accent-color}; border-radius:6px;'
+  ul: 'margin:0 0 20px; padding:0; list-style:none;'
+  ol: 'margin:0 0 20px; padding-left:20px; list-style:decimal;'
+  li: 'font-size:15.5px; line-height:1.8; letter-spacing:0.3px; color:{text-color}; margin:0 0 10px;'
+  blockquote: 'color:#333333; font-size:15.5px; line-height:1.85; padding:14px 16px; margin:16px 0 22px; background:{bg-accent-color}; border-left:4px solid {primary-fill}; border-radius:0 10px 10px 0;'
+  figcaption: 'text-align:center; font-size:13px; color:{text-muted}; margin:8px 0 22px;'
+  img: 'display:block; width:100%; height:auto; border-radius:12px; border:1px solid #EAE5E0;'
+  code: 'font-family:Menlo, Consolas, monospace; font-size:14px; background:#F5EFEA; color:{primary-ink}; padding:1px 6px; border-radius:5px; font-weight:600;'
+  table: 'width:100%; border-collapse:separate; border-spacing:0; margin:16px 0 22px; font-size:14.5px; border-radius:10px; overflow:hidden; border:1px solid #EFEAE6;'
+  th: 'color:#FFFFFF; font-size:13.5px; font-weight:700; padding:10px 10px; background:{primary-fill};'
+  td: 'color:{text-color}; padding:10px; border-bottom:1px solid #F0ECE8;'
+  hr: 'border:none; height:1px; background:#EFEAE6; margin:28px 0;'

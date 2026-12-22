@@ -1,0 +1,2 @@
+name: h2-deco
+template: '<section style="margin:34px 0 16px; padding:12px 14px; background:linear-gradient(90deg, {bg-accent-color} 0%, #FFFFFF 100%); border-left:4px solid {primary-fill}; border-radius:0 10px 10px 0;"><section style="margin:0 0 6px;"><span style="display:inline-block; background:{primary-fill}; color:#FFFFFF; font-size:11.5px; font-weight:800; letter-spacing:1.2px; padding:2px 8px; border-radius:4px;">PART {n2}</span></section>{content}</section>'

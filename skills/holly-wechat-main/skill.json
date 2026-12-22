@@ -1,0 +1,22 @@
+{
+  "name": "holly-wechat-main",
+  "version": "0.4.0",
+  "author": "aiworkskills",
+  "description": "管理微信公众号从选题到发布的完整内容流程，路由到各子能力。",
+  "license": "MIT",
+  "homepage": "https://github.com/lyhmomo/holly-wechat-agent-skills",
+  "tags": ["wechat", "公众号", "content-automation", "orchestration"],
+  "permissions": ["filesystem"],
+  "entryPoint": {
+    "type": "natural",
+    "path": "SKILL.md"
+  },
+  "dependencies": [
+    "holly-wechat-topics",
+    "holly-wechat-writing",
+    "holly-wechat-review",
+    "holly-wechat-formatting",
+    "holly-wechat-images",
+    "holly-wechat-publish"
+  ]
+}
