@@ -65,7 +65,13 @@ def _load_yaml_example() -> str:
         "img_analysis_file: \"img_analysis.md\"\n"
         "need_open_comment: 1\n"
         "only_fans_can_comment: 0\n"
+        # publish_completed 在 draft 模式下只表示“草稿流程闭环”，不等于已群发。
+        # 真正群发后再回填 published_url / published_at，并把 publish_method_actual 置为 freepublish。
         "publish_completed: false\n"
+        "draft_media_id: \"\"          # draft/add 或 update-draft 对应的草稿 media_id\n"
+        "publish_method_actual: \"\"  # draft=仅进草稿箱 | freepublish=已提交群发\n"
+        "published_url: \"\"           # 正式群发后的永久链接（同步到 published-links.yaml）\n"
+        "published_at: \"\"            # 群发日期 YYYY-MM-DD\n"
     )
 
 
