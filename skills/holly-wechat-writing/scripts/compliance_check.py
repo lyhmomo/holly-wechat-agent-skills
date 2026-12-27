@@ -268,7 +268,7 @@ def check_card_fonts(article_dir: Path | None, rules: dict) -> list[dict]:
     if not small:
         return []
     names = "、".join(sorted({n for n, _ in small}))
-    minimum = min(s for _, _ in small)
+    minimum = min(s for _, s in small)
     return [{
         "level": "warning",
         "code": "elder-image-font",

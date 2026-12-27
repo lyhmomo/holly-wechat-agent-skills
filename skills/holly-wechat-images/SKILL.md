@@ -151,6 +151,15 @@ metadata:
 
 重跑生图后**必须复核引用**——返回格式会变（这次 PNG 下次 JPEG），引用会断且不报错。细则见 [branches.md 第五节](references/branches.md)。
 
+## 无图像模型或纯文字信息卡：本地兜底
+
+仅在**未配置图像模型 / 接口不可用**，或需要的是文字必须精确的**封面标题、速查卡、清单卡**时使用；它不替代 AI 场景插画的媒介方法论（有可用模型时仍走上面的主流程）。
+
+- 封面叠字：`{python} scripts/cover_text.py --bg 底图.png --out cover.jpg --title "主标题" --subtitle "副标题"`，默认大字号、自动换行、带投影。
+- 竖版信息卡：复制 `templates/elder-card-template.html` 到本篇目录改为 `card.html`，再执行
+  `{python} scripts/render_card.py --html card.html --out imgs/02-card.png`（1080 设计宽、2 倍出图、自动裁底部留白；内容超长加 `--height`）。
+- **适老字号下限（1080 CSS px）**：主标题 60–72、卡片标题 44–50、正文 ≥38、注释/页脚 ≥30；高对比深色字配浅底，不用浅灰小字。出图后仍须逐字核对。
+
 ## 分支与异常
 
 不在主路径上的情况全部写在 [references/branches.md](references/branches.md)：正文配图来源优先级、用户供图模式、发布后换图重发、调用失败四分类、故障降级终点、重跑复核、端点差异与比例传法。

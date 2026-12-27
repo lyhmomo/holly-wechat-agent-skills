@@ -26,6 +26,7 @@ metadata:
 - **文件读**：`.aws-article/config.yaml`、本篇 `article.yaml`、`.aws-article/products/{产品名}/*.md`（选题涉及用户业务时必读）
 - **文件写**：本篇目录下 `topic-card.md`、`research.md`、`article.yaml`；系列模式下 `{series_root}/{系列slug}/plan.md`
 - **shell**：只可能调 `{python} {baseDir}/../holly-wechat-publish/scripts/article_init.py`（纯本地写 YAML，不联网）
+- **历史索引**：`{python} scripts/topics_index.py [--csv reports/topic-index.csv] [--status published|draft-pushed|writing]` 纯本地扫描 `drafts/*/article.yaml`，选题前用于去重并区分「仅草稿」与「已群发有永久链接」。
 
 ## 路由
 

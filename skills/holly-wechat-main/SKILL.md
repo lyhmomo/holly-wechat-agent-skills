@@ -136,6 +136,14 @@ metadata:
 
 ⛔ **内容审产出的 `article.md` 定稿须先满足 [review 第 5 步](../holly-wechat-review/SKILL.md)（文末 `{embed:…}`，BLOCKING）再排版。**
 
+**生活掌家增强工具（本仓库已落地，优先使用）**：
+
+- 选题去重与稿件状态：`holly-wechat-topics/scripts/topics_index.py`（扫描全部草稿，区分「草稿已推送 / 已群发」，可 `--csv` 导出）。
+- 合规与开头检查：`holly-wechat-writing/scripts/compliance_check.py <本篇目录>`（极限词、疗效承诺、就医免责、开头铺垫、摘要雷同、信息卡适老字号）；规则在 `.aws-article/compliance-rules.yaml`。
+- 往期推荐：`holly-wechat-publish/scripts/links.py suggest <本篇目录>`，永久链接台账为 `.aws-article/published-links.yaml`（`add/list` 维护）。
+- 适老配图本地兜底：`holly-wechat-images/scripts/cover_text.py`（封面叠字）、`render_card.py` 与 `templates/elder-card-template.html`（竖版信息卡）。
+- 改稿覆盖草稿：`holly-wechat-publish/scripts/publish.py update-draft <本篇目录>`，不重复 `draft/add`。
+
 **topics / `web_search`** 须在 3-1（用户已说明写什么，或已确认只帮出选题）之后才可执行。
 
 **确认轮次**：全局三键非空时静默通过；`publish_method` 合法时不重复盘问；多个待确认项合并为一轮。用户意图明确时理想轮次为 **1 轮**（确认标题/摘要）+ 写完展示。配图在用户无特殊要求时按默认风格自动执行，不单独确认。
@@ -145,6 +153,8 @@ metadata:
 以 `config.yaml` 的 `publish_method` 为准：`draft` → `publish.py full` 只写草稿箱；`published` 或 `full --publish` → 再提交发布；`none` → `full` 无操作退出。
 
 前两档需微信凭证配齐，建议先跑 `publish.py check-wechat-env`。完成后输出小结与回执，目录按需移至 `published_root`。
+
+**改已有草稿**（标题、正文、配图或文末推荐变动）用 `publish.py update-draft <目录>` 覆盖同一 `draft_media_id`，不要重跑 `full` 新建重复草稿。推送前按 [review 第 3.5 步](../holly-wechat-review/SKILL.md) 自评，发现问题由 AI 直接优化后推送草稿，无需逐次等待确认；但真正群发（`freepublish`）仍须用户明确指令。文章群发后，回填本篇 `published_url`/`published_at` 并执行 `links.py add` 登记永久链接。
 
 用户说「草稿箱里图不满意要换图重发」→ 见 [branches.md 第二节](references/branches.md)。
 

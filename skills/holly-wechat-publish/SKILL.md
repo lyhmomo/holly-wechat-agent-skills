@@ -58,7 +58,9 @@ metadata:
 | `check` | 环境检查：`aws.env`、各槽位、依赖、可选探测 token |
 | `accounts` | 列出 `config.yaml` 中各槽位名称，并标记 `aws.env` 缺项 |
 | `full` | 一键全流程（上传封面 → 上传正文图 → 建草稿 → 视配置提交发布） |
+| `update-draft` | 改稿后原地覆盖已有草稿（`draft/update`），不新建；`media_id` 默认读本篇 `draft_media_id`，可 `--media-id` 指定 |
 | `token` / `upload-thumb` / `upload-content-image` / `create-draft` / `publish` / `status` | 分步操作，见 [usage.md](references/usage.md) |
+| `links.py list/add/suggest` | 已群发永久链接台账（`.aws-article/published-links.yaml`）与文末推荐候选，见 [usage.md](references/usage.md) |
 
 ## `publish_method`（以 `.aws-article/config.yaml` 为准）⛔
 
@@ -88,6 +90,16 @@ metadata:
 
 任一不满足：只可标记为「已提交草稿，未闭环」，**不得**写回 `publish_completed: true`。
 
+### `publish_completed` ≠ 已群发（文末推荐链接的前提）
+
+`draft` 模式下 `publish_completed: true` 只表示**草稿创建/更新成功**，文章并没有群发，也没有永久文章链接。本篇状态用独立字段记录：
+
+- `draft_media_id`：`draft/add` 或 `update-draft` 对应的草稿 ID（`full` 成功后由 Agent 写回）。
+- `publish_method_actual`：`draft`（仅草稿箱）或 `freepublish`（已提交群发）。
+- `published_url` / `published_at`：**真正群发后**从公众号后台「已发表内容 → 复制链接」回填，并同步到 `.aws-article/published-links.yaml`（`links.py add`）。
+
+只有 `published_url`（或台账中的永久 `/s/` 链）能作为文末 `{embed:link:}`；草稿 `url` 含 `tempkey`，写进正文会触发 45166 且会过期。`freepublish` 接口返回 48001 表示该账号无发布管理权限，直接请用户后台复制链接，不要反复重试。
+
 封面裁剪框（2.35:1 / 1:1）的细则见 [branches.md「三」](references/branches.md)。
 
 ## 工作流
@@ -99,9 +111,10 @@ metadata:
 - [ ] 第2步：accounts 列账号 → ⛔ 请用户选槽位 → check-wechat-env 校验凭证
 - [ ] 第3步：发布前检查（pre-publish-checklist + check-screening + check）
 - [ ] 第4步：确认本篇目录产物齐全（article.html、cover.*、无 placeholder）
-- [ ] 第5步：full（仅草稿或含发布，视第 1 步）
-- [ ] 第6步：确认回执并向用户说明
-- [ ] 第7步：⛔ 四项门禁全过 → 写回 publish_completed: true
+- [ ] 第4.5步：推送前由 AI 完成吸引力/格式/适老/合规自评，发现问题直接优化并重跑校验；草稿箱推送无需逐次确认，完成后汇报改动（真正群发 `freepublish` 仍须用户明确指令）
+- [ ] 第5步：新稿用 `full`；**已有草稿的修改用 `update-draft` 覆盖同一 `draft_media_id`，不要重复 `full` 新建草稿**（是否含发布视第 1 步）
+- [ ] 第6步：确认回执并向用户说明；把 `media_id` / `publish_id` 写回本篇 yaml
+- [ ] 第7步：⛔ 四项门禁全过 → 写回 publish_completed: true；若已群发再回填 `published_url` 并登记链接台账
 ```
 
 第 0 步的分流表见 [branches.md「一」](references/branches.md)；第 3 步清单见 [references/pre-publish-checklist.md](references/pre-publish-checklist.md)；第 5/6 步失败时的四类处理见 [branches.md「二」](references/branches.md)。
@@ -114,8 +127,12 @@ metadata:
 {python} {baseDir}/scripts/publish.py accounts
 {python} {baseDir}/scripts/publish.py check
 {python} {baseDir}/scripts/publish.py --account 1 full drafts/YYYYMMDD-标题slug/
+{python} {baseDir}/scripts/publish.py --account 1 update-draft drafts/YYYYMMDD-标题slug/
+{python} {baseDir}/scripts/links.py suggest drafts/YYYYMMDD-标题slug/
 {python} {baseDir}/scripts/getdraft.py published-fields
 ```
+
+`update-draft` 会重新上传封面与正文图并调用 `draft/update`；`--media-id` 缺省时读取本篇 `article.yaml` 的 `draft_media_id`。
 
 注意 `--account` 是**全局选项，放在子命令之前**。
 

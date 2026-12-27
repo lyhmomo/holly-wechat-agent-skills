@@ -487,6 +487,126 @@ def full_publish(token: str, article_dir: str, do_publish: bool = False):
     return media_id
 
 
+# ── 草稿更新（draft/update）────────────────────────────────
+
+def update_draft(token: str, media_id: str, article: dict, index: int = 0) -> dict:
+    """原地覆盖已有草稿中的第 index 篇图文，返回微信响应。
+
+    与 create_draft 的区别：draft/add 每次都新建草稿；draft/update 按
+    media_id 覆盖，改标题/正文/配图后重传不会在草稿箱留下重复稿。
+    注意 draft/update 的 articles 是单个图文对象（不是数组）。
+    """
+    url = f"{API_BASE}{API_PATH}/draft/update?access_token={token}"
+    body = {"media_id": media_id, "index": index, "articles": article}
+    data = _api_post_json(url, body)
+    errcode = data.get("errcode", 0)
+    if errcode not in (0, None):
+        _err(f"更新草稿失败: {data}")
+    return data
+
+
+def resolve_draft_media_id(meta: dict, explicit: str = "") -> str:
+    """按 显式参数 → draft_media_id → media_id → wechat_media_id → draft.media_id 取草稿 ID。"""
+    mid = (explicit or "").strip()
+    if mid:
+        return mid
+    for key in ("draft_media_id", "media_id", "wechat_media_id"):
+        v = meta.get(key)
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    draft = meta.get("draft")
+    if isinstance(draft, dict):
+        v = draft.get("media_id")
+        if isinstance(v, str) and v.strip():
+            return v.strip()
+    return ""
+
+
+def update_draft_flow(token: str, article_dir: str, media_id: str = "") -> str:
+    """读文章目录 → 重新上传封面/正文图 → draft/update 覆盖指定草稿（不新建）。"""
+    article_dir = Path(article_dir)
+
+    meta_path = article_dir / "article.yaml"
+    if not meta_path.exists():
+        _err(f"未找到 {meta_path}")
+    import yaml  # lazy import
+
+    with open(meta_path, encoding="utf-8") as f:
+        meta = yaml.safe_load(f) or {}
+
+    target_media_id = resolve_draft_media_id(meta, media_id)
+    if not target_media_id:
+        _err(
+            "未提供 media_id，且 article.yaml 没有 draft_media_id。\n"
+            "请先运行 full 创建草稿，并把返回的 media_id 写回 article.yaml，"
+            "或用 --media-id 指定要覆盖的草稿。"
+        )
+
+    cfg = load_repo_config()
+    author = (meta.get("author") or "").strip() or str(
+        cfg.get("default_author") or ""
+    ).strip()
+
+    content_path = article_dir / "article.html"
+    if not content_path.exists():
+        _err(f"未找到 {content_path}，请先排版生成 article.html")
+    content = content_path.read_text(encoding="utf-8")
+
+    cover_names = ["cover.jpg", "cover.png", "cover.jpeg", "cover.webp"]
+    cover_path = _find_file(article_dir, cover_names)
+    if not cover_path:
+        imgs = article_dir / "imgs"
+        if imgs.is_dir():
+            cover_path = _find_file(imgs, cover_names)
+            if not cover_path:
+                for sfx in (".jpg", ".png", ".jpeg", ".webp"):
+                    cands = sorted(imgs.glob(f"*-cover{sfx}"))
+                    if cands:
+                        cover_path = cands[0]
+                        break
+    if not cover_path:
+        _err("未找到封面图（cover.jpg/png/jpeg/webp）；支持 article_dir/ 或 imgs/ 下")
+    _info(f"上传封面图: {cover_path}")
+    thumb = upload_thumb(token, str(cover_path))
+    _ok(f"封面图上传成功: media_id={thumb['media_id']}")
+
+    imgs_dir = article_dir / "imgs"
+    if imgs_dir.exists():
+        for fname in _content_image_refs_flat(content):
+            img_file = imgs_dir / fname
+            if not img_file.is_file():
+                _err(f"正文引用了不存在的图片: imgs/{fname}")
+            _info(f"上传正文图片: {img_file.name}")
+            img_url = upload_content_image(token, str(img_file))
+            content = content.replace(f"imgs/{img_file.name}", img_url)
+            content = content.replace(img_file.name, img_url)
+            _ok(f"  → {img_url}")
+
+    if "tempkey=" in content or "tempkey%3D" in content:
+        _err(
+            "正文 HTML 仍含 tempkey 预览链，draft/update 通常返回 45166 invalid content；"
+            "请改用已群发文章的永久链接后重试。"
+        )
+
+    article = {
+        "title": meta.get("title", ""),
+        "author": author,
+        "digest": meta.get("digest", ""),
+        "content": content,
+        "thumb_media_id": thumb["media_id"],
+        "content_source_url": meta.get("content_source_url", ""),
+        "need_open_comment": meta.get("need_open_comment", 0),
+        "only_fans_can_comment": meta.get("only_fans_can_comment", 0),
+    }
+    article.update(_cover_crops(str(cover_path), meta))
+
+    _info(f"原地覆盖更新草稿: {target_media_id}")
+    resp = update_draft(token, target_media_id, article)
+    _ok(f"草稿更新成功: {resp if resp else {'errcode': 0, 'errmsg': 'ok'}}")
+    _ok(f"UPDATED_MEDIA_ID={target_media_id}")
+    return target_media_id
+
+
 def _poll_publish_status(token: str, publish_id: str, max_wait: int = 60):
     """轮询发布状态，最多等待 max_wait 秒。"""
     status_map = {
@@ -946,6 +1066,17 @@ def main() -> int:
     p_full.add_argument("article_dir", help="文章目录路径")
     p_full.add_argument("--publish", action="store_true", help="创建草稿后立即发布")
 
+    p_upd = sub.add_parser(
+        "update-draft",
+        help="覆盖更新已有草稿（draft/update），不新建草稿；media_id 默认读 article.yaml",
+    )
+    p_upd.add_argument("article_dir", help="文章目录路径")
+    p_upd.add_argument(
+        "--media-id",
+        default="",
+        help="目标草稿 media_id；缺省读取 article.yaml 的 draft_media_id",
+    )
+
     sub.add_parser("accounts", help="列出 config.yaml 中的微信槽位与名称")
     sub.add_parser("check", help="检查发布环境（.env 微信槽位等）")
     sub.add_parser(
@@ -962,7 +1093,7 @@ def main() -> int:
         parser.print_help()
         return 0
 
-    global _cli_account
+    global _cli_account, _draft_wechat_slot
     _cli_account = args.account
 
     if args.command == "check-screening":
@@ -1049,8 +1180,23 @@ def main() -> int:
         result = get_publish_status(token, args.publish_id)
         print(json.dumps(result, ensure_ascii=False, indent=2))
 
+    elif args.command == "update-draft":
+        _draft_wechat_slot = None
+        cfg = load_repo_config()
+        ws = cfg.get("wechat_publish_slot")
+        if ws is not None and str(ws).strip() != "":
+            try:
+                _draft_wechat_slot = int(ws)
+            except (TypeError, ValueError):
+                print("[ERROR] config.yaml 中 wechat_publish_slot 须为整数", file=sys.stderr)
+                return 1
+        try:
+            token = _get_token()
+            update_draft_flow(token, args.article_dir, args.media_id)
+        finally:
+            _draft_wechat_slot = None
+
     elif args.command == "full":
-        global _draft_wechat_slot
         ad = Path(args.article_dir)
         _draft_wechat_slot = None
         cfg = load_repo_config()
