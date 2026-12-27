@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>适老信息卡模板 · 1080px</title>
+<!--
+  生活掌家 · 竖版信息卡模板（适老）
+  设计宽 1080px，render_card.py 默认 2 倍截图（2160px 宽）。
+  字号下限（CSS px，1080 宽下）：
+    主标题 64–76；卡片标题 44–50；正文 38–44；注释/页脚 ≥30。
+  对比度：深色文字用 #1F2A24，底色用 #F6F3EA / 白；强调色 #C0532F；主色 #2E6B4E。
+  用法：复制本文件到文章目录改名 card.html，替换文字后运行 render_card.py。
+  内容较多时把 render_card.py --height 调大（脚本会自动裁掉底部多余留白）。
+-->
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:1080px;
+    background:#F6F3EA;
+    font-family:"Microsoft YaHei","PingFang SC",sans-serif;
+    color:#1F2A24;
+    padding:64px 56px 56px;
+  }
+  .head { margin-bottom:40px; }
+  .kicker {
+    display:inline-block; background:#2E6B4E; color:#fff;
+    font-size:34px; font-weight:700; padding:12px 28px; border-radius:999px;
+    margin-bottom:24px;
+  }
+  h1 { font-size:72px; line-height:1.25; font-weight:800; color:#234E39; }
+  .sub { font-size:38px; color:#5A6B60; margin-top:18px; line-height:1.5; }
+
+  .card {
+    background:#FFFFFF; border-radius:32px; padding:40px 44px;
+    margin-bottom:30px; border-left:14px solid #2E6B4E;
+    box-shadow:0 8px 24px rgba(46,107,78,.08);
+  }
+  .card.warn { border-left-color:#C0532F; }
+  .card h2 { font-size:48px; font-weight:800; margin-bottom:16px; color:#234E39; }
+  .card.warn h2 { color:#A8431F; }
+  .card p, .card li { font-size:40px; line-height:1.62; color:#1F2A24; }
+  .card ul { list-style:none; }
+  .card li { padding-left:52px; position:relative; margin-bottom:14px; }
+  .card li::before {
+    content:""; position:absolute; left:6px; top:26px;
+    width:20px; height:20px; border-radius:50%; background:#2E6B4E;
+  }
+  .card.warn li::before { background:#C0532F; }
+  .hl { color:#C0532F; font-weight:800; }
+  .foot {
+    font-size:30px; line-height:1.55; color:#6A776E;
+    margin-top:36px; padding:0 12px;
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="kicker">生活掌家 · 建议保存</span>
+    <h1>卡片主标题<br>数字前置更醒目</h1>
+    <div class="sub">一句话补充适用场景，字号不小于 38px。</div>
+  </div>
+
+  <div class="card">
+    <h2>① 第一组要点</h2>
+    <ul>
+      <li>正文每条控制在一到两行，<span class="hl">关键数字用强调色</span>。</li>
+      <li>例如水温 38～40℃、时长 15～20 分钟。</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>② 需要提醒的人群</h2>
+    <ul>
+      <li>高风险情形先咨询专业人士，不替代医生诊断。</li>
+    </ul>
+  </div>
+
+  <p class="foot">本卡为日常科普整理，不能替代医生面诊；具体安排请结合自身情况并遵医嘱。</p>
+</body>
+</html>
